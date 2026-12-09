@@ -150,9 +150,14 @@ tm_shape(area_IMD_perTramStation) +
 
 ##calculate area of LSOA that is within the area of the buffer
 
-#add column showing area of each buffer
+#create buffer from existing data
+buffer <- tram_stations_buffer
+
+#add column showing area of each buffer - using a pipe %>%
 buffer <- buffer %>%
   mutate(buffer_area= as.numeric(st_area(.)))
+# the same process without using a pipe %>%
+buffer$buffer_area2 <- as.numeric(st_area(buffer))
 
 #overlap between lsoa and tram station buffers
 pi <- st_intersection(manchester_lsoa, buffer)
@@ -184,3 +189,13 @@ tm_shape(weighted_imd) +
 
 # Thanks to Eleanor Ferreira who shared this on 2026-05-20
 
+# Polygon Polygon Overlay
+
+tram_stations_intersect <- st_intersection(tram_stations_buffer, manchester_lsoa) %>%
+  mutate(area = st_area(.) %>% as.numeric()) %>%
+  group_by(`RSTNAM`) %>%
+  mutate(prop = area / sum(area)) %>%
+  mutate(prop_IMD = IMDdecile * prop) %>%
+  summarize(sum(prop_IMD))
+
+# Thanks to Cody Wong who shared this on 2026-12-09
