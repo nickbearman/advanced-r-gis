@@ -217,7 +217,7 @@ stations_in_LSOA[1,]
 #least deprived
 stations_in_LSOA[99,]
 
-## tram stop buffers
+## Tram Stop Buffers
 
 #which index do we need?
 which(tram_stations$RSTNAM == "St Werburgh's Road")
